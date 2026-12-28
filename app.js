@@ -294,15 +294,34 @@ function selectWorkoutFromModal(mode) {
   document.getElementById('workoutModal').classList.add('hidden');
 }
 
-function openMusicModal() {
-  document.getElementById('musicModal').classList.remove('hidden');
+function toggleMusicDropdown(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('musicDropdown');
+  const btn = document.getElementById('musicBtn');
+  if (!menu.classList.contains('hidden')) {
+    menu.classList.add('hidden');
+    return;
+  }
+  const rect = btn.getBoundingClientRect();
+  menu.style.top = `${rect.bottom + 6}px`;
+  if (document.documentElement.dir === 'rtl') {
+    menu.style.left = 'auto';
+    menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+  } else {
+    menu.style.right = 'auto';
+    menu.style.left = `${Math.max(8, rect.left)}px`;
+  }
+  menu.classList.remove('hidden');
 }
-function closeMusicModal(e) {
-  if (e.target.id === 'musicModal') closeMusicModalNow();
+function closeMusicDropdown() {
+  document.getElementById('musicDropdown').classList.add('hidden');
 }
-function closeMusicModalNow() {
-  document.getElementById('musicModal').classList.add('hidden');
-}
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('musicDropdown');
+  if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) {
+    menu.classList.add('hidden');
+  }
+});
 
 function toggleExpandMap() {
   document.getElementById('headerSection').classList.toggle('expanded');
