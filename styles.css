@@ -494,26 +494,28 @@ html, body {
 }
 .cancel-btn { background: rgba(220, 38, 38, 0.28) !important; border-color: rgba(248, 113, 113, 0.5) !important; }
 .help-sheet { max-height: 80dvh; }
-.music-modal-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-  max-height: 60dvh;
-}
-.music-modal-list a {
-  display: block;
-  padding: 12px 14px;
+.music-dropdown-fixed {
+  position: fixed;
+  z-index: 2000;
+  background: #0b1733;
+  border: 1px solid rgba(120, 180, 255, 0.45);
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: rgba(255,255,255,0.08);
+  min-width: 195px;
+  max-height: 310px;
+  overflow-y: auto;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+}
+.music-dropdown-fixed a {
+  display: block;
+  padding: 11px 14px;
   color: #fff;
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 700;
-  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.music-modal-list a:active { background: rgba(10, 88, 255, 0.35); }
+.music-dropdown-fixed a:last-child { border-bottom: none; }
+.music-dropdown-fixed a:active { background: rgba(10, 88, 255, 0.4); }
 .help-content { overflow-y: auto; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
 .help-content h4 { color: var(--accent-cyan); margin: 10px 0 4px; }
 
