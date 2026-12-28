@@ -294,8 +294,14 @@ function selectWorkoutFromModal(mode) {
   document.getElementById('workoutModal').classList.add('hidden');
 }
 
-function toggleMusicMenu() {
-  document.getElementById('musicMenu').classList.toggle('hidden');
+function openMusicModal() {
+  document.getElementById('musicModal').classList.remove('hidden');
+}
+function closeMusicModal(e) {
+  if (e.target.id === 'musicModal') closeMusicModalNow();
+}
+function closeMusicModalNow() {
+  document.getElementById('musicModal').classList.add('hidden');
 }
 
 function toggleExpandMap() {
