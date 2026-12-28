@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CyComp" />
+  <meta name="theme-color" content="#0a58ff" />
+  <title>CyComp — Cycling Computer Pro</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-512.png" />
+  <link rel="icon" type="image/png" href="assets/icon-512.png" />
+
+  <!-- IBM Plex Sans Arabic for crisp Arabic + English + Turkish typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet for live interactive GPS map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Hydration Toast -->
+    <div id="hydrationBanner" class="toast hidden" onclick="hideHydration()">
+      💧 <span data-i18n="hydrationToast">Time to drink water!</span>
+    </div>
+
+    <!-- COMPUTER TAB -->
+    <main id="tab-computer" class="tab-view active">
+      <!-- Top Header: Map (Outdoor) or Indoor Banner -->
+      <section id="headerSection" class="header-card">
+        <div id="mapContainer" class="map-container"></div>
+        <div id="indoorBanner" class="indoor-banner hidden">
+          <div class="indoor-icon">🚴‍♂️</div>
+          <div id="indoorLabel" class="indoor-title">Indoor Bike</div>
+        </div>
+
+        <!-- Floating Workout Selector Pill -->
+        <button id="workoutPill" class="workout-pill" onclick="openWorkoutModal()">
+          <span id="workoutPillText">Outdoor Bike</span> ▾
+        </button>
+
+        <!-- Weather Pill (Outdoor) -->
+        <div id="weatherPill" class="weather-pill">
+          <span id="weatherTemp">--°C</span> · <span id="weatherRain">💧--%</span>
+        </div>
+
+        <!-- Expand Map Button -->
+        <button id="expandMapBtn" class="map-expand-btn" onclick="toggleExpandMap()" title="Expand Map">⤢</button>
+      </section>
+
+      <!-- Metrics Dashboard -->
+      <section class="metrics-grid">
+        <!-- Speed Card (Full Width, Zone Colored) -->
+        <div id="speedCard" class="glass-card speed-card zone-1">
+          <div class="card-top-row">
+            <div class="music-dropdown">
+              <button class="pill-btn pink-pill" onclick="toggleMusicMenu()">🎵 <span data-i18n="music">Music</span></button>
+              <div id="musicMenu" class="dropdown-menu hidden">
+                <a href="https://music.apple.com" target="_blank">🎵 Apple Music</a>
+                <a href="https://open.spotify.com" target="_blank">🎧 Spotify</a>
+                <a href="https://music.youtube.com" target="_blank">▶️ YouTube Music</a>
+                <a href="https://play.anghami.com" target="_blank">🎶 Anghami</a>
+                <a href="https://music.amazon.com" target="_blank">🎼 Amazon Music</a>
+                <a href="https://soundcloud.com" target="_blank">☁️ SoundCloud</a>
+                <a href="https://tunein.com" target="_blank">📻 TuneIn</a>
+              </div>
+            </div>
+            <span id="speedZoneBadge" class="zone-badge">Z1 • Recovery</span>
+            <button id="bellBtn" class="pill-btn yellow-pill" onclick="ringBikeBell()" title="Bike Bell">🔔</button>
+          </div>
+          <div class="speed-value-row">
+            <span id="speedVal" class="speed-number">0.0</span>
+            <span id="speedUnit" class="speed-unit">km/h</span>
+          </div>
+          <div class="speed-sub-row">
+            <span><span data-i18n="avg">AVG</span>: <strong id="avgSpeedVal">0.0</strong></span>
+            <span><span data-i18n="max">MAX</span>: <strong id="maxSpeedVal">0.0</strong></span>
+          </div>
+        </div>
+
+        <!-- Row 2: Time & Distance -->
+        <div class="glass-card metric-card">
+          <div class="metric-label" data-i18n="duration">DURATION</div>
+          <div id="durationVal" class="metric-value mono">00:00:00</div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-label" data-i18n="distance">DISTANCE</div>
+          <div class="metric-value mono"><span id="distanceVal">0.00</span> <small id="distanceUnit">km</small></div>
+        </div>
+
+        <!-- Row 3: Heart Rate & Cadence/Steps -->
+        <div id="hrCard" class="glass-card metric-card">
+          <div class="metric-label"><span data-i18n="heartRate">HEART RATE</span> <span id="hrZoneBadge" class="mini-badge">Z1</span></div>
+          <div class="metric-value mono"><span id="hrVal">--</span> <small>bpm</small></div>
+        </div>
+        <div class="glass-card metric-card">
+          <div id="cadenceStepsLabel" class="metric-label" data-i18n="cadence">CADENCE</div>
+          <div class="metric-value mono"><span id="cadenceStepsVal">0</span> <small id="cadenceStepsUnit">RPM</small></div>
+        </div>
+
+        <!-- Row 4: Calories & Elevation/Inclination -->
+        <div class="glass-card metric-card">
+          <div class="metric-label" data-i18n="calories">CALORIES</div>
+          <div class="metric-value mono"><span id="caloriesVal">0</span> <small>kcal</small></div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-label" data-i18n="elevation">ELEVATION / GRADE</div>
+          <div class="metric-value mono"><span id="elevVal">0</span><small id="elevUnit">m</small> · <span id="gradeVal">0.0%</span></div>
+        </div>
+      </section>
+
+      <!-- Action Control Bar -->
+      <section class="action-bar">
+        <button id="startPauseBtn" class="action-btn primary-btn" onclick="toggleStartPause()">▶ <span data-i18n="start">START</span></button>
+        <button id="finishBtn" class="action-btn danger-btn hidden" onclick="finishWorkout()">■ <span data-i18n="finish">FINISH</span></button>
+        <button id="shareLocBtn" class="action-btn glass-btn" onclick="shareLiveLocation()" title="Share Live Location">📍</button>
+      </section>
+    </main>
+
+    <!-- HISTORY TAB -->
+    <main id="tab-history" class="tab-view">
+      <div class="page-header">
+        <h1 data-i18n="history">History</h1>
+        <button class="pill-btn blue-pill" onclick="exportAllCSV()">📊 <span data-i18n="exportExcel">Export Excel (CSV)</span></button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </main>
+
+    <!-- SETTINGS TAB -->
+    <main id="tab-settings" class="tab-view">
+      <div class="page-header">
+        <h1>CyComp</h1>
+        <button class="pill-btn blue-pill" onclick="openHelpModal()">❓ <span data-i18n="help">Help</span></button>
+      </div>
+
+      <!-- Pro Badge -->
+      <div class="settings-card pro-banner">
+        <span>👑 <strong data-i18n="proUnlocked">CyComp Pro — Web Edition Unlocked</strong></span>
+        <span class="check-badge">✓</span>
+      </div>
+
+      <!-- About & Credits -->
+      <div class="settings-card about-card">
+        <img src="assets/OsamaProfile.jpg" alt="Dr. Osama Alkam" class="profile-img" />
+        <div>
+          <div class="brand-line"><span class="brand-name">CyComp</span> <span data-i18n="subtitle">— Cycling Computer</span></div>
+          <div class="creator-name" data-i18n="creatorName">Dr. Osama Alkam</div>
+          <div class="creator-sub" data-i18n="creatorSub">Creator & Owner • © 2026</div>
+          <div class="version-sub">Web PWA v1.0 (Pro)</div>
+        </div>
+      </div>
+
+      <!-- Language -->
+      <div class="settings-group">
+        <div class="group-title" data-i18n="language">Language</div>
+        <div class="segmented">
+          <button id="lang-en" onclick="setLanguage('en')">English</button>
+          <button id="lang-ar" onclick="setLanguage('ar')">العربية</button>
+          <button id="lang-tr" onclick="setLanguage('tr')">Türkçe</button>
+        </div>
+      </div>
+
+      <!-- Units & Workout -->
+      <div class="settings-group">
+        <div class="group-title" data-i18n="unitsWorkout">Units & Workout</div>
+        <div class="setting-row">
+          <label data-i18n="selectWorkout">Select Workout</label>
+          <select id="settingWorkout" onchange="changeWorkout(this.value)">
+            <option value="outdoor">Outdoor Bike</option>
+            <option value="indoor">Indoor Bike</option>
+            <option value="outdoorWalk">Outdoor Walk</option>
+            <option value="indoorWalk">Indoor Walk</option>
+            <option value="outdoorRun">Outdoor Run</option>
+            <option value="indoorRun">Indoor Run</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label data-i18n="units">Units</label>
+          <select id="settingUnits" onchange="changeUnits(this.value)">
+            <option value="metric">Metric (km, km/h, °C)</option>
+            <option value="imperial">Imperial (mi, mph, °F)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label><span data-i18n="weight">Weight</span> (<span id="weightLabel">75</span> kg)</label>
+          <input type="range" id="settingWeight" min="35" max="200" value="75" oninput="updateWeight(this.value)" />
+        </div>
+        <div class="setting-row">
+          <label><span data-i18n="age">Age</span> (<span id="ageLabel">40</span> · Max HR: <span id="maxHrLabel">180</span>)</label>
+          <input type="range" id="settingAge" min="15" max="90" value="40" oninput="updateAge(this.value)" />
+        </div>
+        <div class="setting-row">
+          <label data-i18n="autoPause">Auto-Pause (10s inactivity)</label>
+          <input type="checkbox" id="settingAutoPause" checked onchange="saveSettings()" />
+        </div>
+        <div class="setting-row">
+          <label data-i18n="voice">Voice Announcements (EN / AR / TR)</label>
+          <input type="checkbox" id="settingVoice" checked onchange="saveSettings()" />
+        </div>
+        <div class="setting-row">
+          <label data-i18n="hydration">Hydration Reminder (Outdoor)</label>
+          <input type="checkbox" id="settingHydration" checked onchange="saveSettings()" />
+        </div>
+        <div class="setting-row">
+          <label><span data-i18n="hydrationEvery">Remind Every</span> (<span id="hydrationMinLabel">15</span> min)</label>
+          <input type="range" id="settingHydrationMin" min="5" max="60" step="5" value="15" oninput="updateHydrationMin(this.value)" />
+        </div>
+      </div>
+
+      <!-- Bluetooth HR -->
+      <div class="settings-group">
+        <div class="group-title" data-i18n="bleSensors">Bluetooth Heart Rate Sensor</div>
+        <button class="action-btn primary-btn full-width" onclick="connectBluetoothHR()">📡 <span data-i18n="connectBle">Connect Bluetooth HR Band</span></button>
+        <div id="bleStatus" class="status-note"></div>
+      </div>
+
+      <!-- Google Sheets Auto-Sync -->
+      <div class="settings-group">
+        <div class="group-title" data-i18n="googleSheets">Google Sheets Auto-Sync</div>
+        <div class="setting-row">
+          <label data-i18n="autoSyncSheet">Auto-Add Workout to Sheet</label>
+          <input type="checkbox" id="settingSheetsEnabled" checked onchange="saveSettings()" />
+        </div>
+        <input type="url" id="settingSheetsUrl" class="url-input" placeholder="Google Apps Script URL" onchange="saveSettings()" />
+        <div id="sheetsStatus" class="status-note"></div>
+      </div>
+
+      <!-- Mobile Shortcut Tip -->
+      <div class="settings-card tip-card">
+        <strong>📱 <span data-i18n="shortcutTitle">Add Mobile Home Screen Shortcut</span></strong>
+        <p data-i18n="shortcutTip">In iPhone Safari, tap the Share button (⬆️) at the bottom, then tap "Add to Home Screen" to install CyComp Pro as a full-screen mobile app icon.</p>
+      </div>
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="computer" onclick="switchTab('computer')">
+        <span class="tab-icon">📱</span>
+        <span data-i18n="tabComputer">Computer</span>
+      </button>
+      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+        <span class="tab-icon">🕒</span>
+        <span data-i18n="tabHistory">History</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+        <span class="tab-icon">⚙️</span>
+        <span data-i18n="tabSettings">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Workout Picker Modal -->
+  <div id="workoutModal" class="modal hidden" onclick="closeWorkoutModal(event)">
+    <div class="modal-sheet">
+      <h3 data-i18n="selectWorkout">Select Workout</h3>
+      <button onclick="selectWorkoutFromModal('outdoor')">🚴‍♂️ <span data-i18n="mode_outdoor">Outdoor Bike</span></button>
+      <button onclick="selectWorkoutFromModal('indoor')">🚲 <span data-i18n="mode_indoor">Indoor Bike</span></button>
+      <button onclick="selectWorkoutFromModal('outdoorWalk')">🚶‍♂️ <span data-i18n="mode_outdoorWalk">Outdoor Walk</span></button>
+      <button onclick="selectWorkoutFromModal('indoorWalk')">🏃‍♂️ <span data-i18n="mode_indoorWalk">Indoor Walk</span></button>
+      <button onclick="selectWorkoutFromModal('outdoorRun')">🏃 <span data-i18n="mode_outdoorRun">Outdoor Run</span></button>
+      <button onclick="selectWorkoutFromModal('indoorRun')">👟 <span data-i18n="mode_indoorRun">Indoor Run</span></button>
+      <button class="cancel-btn" onclick="document.getElementById('workoutModal').classList.add('hidden')" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal hidden" onclick="closeHelpModal(event)">
+    <div class="modal-sheet help-sheet">
+      <h3 data-i18n="helpTitle">Help & User Guide</h3>
+      <div id="helpContent" class="help-content"></div>
+      <button class="cancel-btn" onclick="document.getElementById('helpModal').classList.add('hidden')" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
