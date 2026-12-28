@@ -494,6 +494,26 @@ html, body {
 }
 .cancel-btn { background: rgba(220, 38, 38, 0.28) !important; border-color: rgba(248, 113, 113, 0.5) !important; }
 .help-sheet { max-height: 80dvh; }
+.music-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 60dvh;
+}
+.music-modal-list a {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+.music-modal-list a:active { background: rgba(10, 88, 255, 0.35); }
 .help-content { overflow-y: auto; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
 .help-content h4 { color: var(--accent-cyan); margin: 10px 0 4px; }
 
