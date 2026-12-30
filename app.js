@@ -555,31 +555,41 @@ function updateMetricsDisplay() {
   document.getElementById('speedZoneBadge').textContent = `Z${z}`;
 }
 
-// Bluetooth Heart Rate (Web Bluetooth API)
+// Bluetooth Heart Rate & Cycling Sensors (Web Bluetooth API)
 async function connectBluetoothHR() {
   const statusEl = document.getElementById('bleStatus');
   if (!navigator.bluetooth) {
-    statusEl.textContent = 'Web Bluetooth is supported in Chrome/Bluefy; iOS Safari uses GPS & Apple Health.';
+    statusEl.textContent = settings.lang === 'ar'
+      ? 'متصفح Safari على الآيفون لا يدعم البلوتوث للمواقع (Web Bluetooth). استخدم تطبيق CyComp الأصلي على الآيفون أو متصفح Bluefy / Chrome.'
+      : 'Apple Safari on iOS does not support Web Bluetooth. Use the native CyComp iPhone app, or open this link in Chrome (Android/Mac) or Bluefy (iOS).';
     return;
   }
   try {
-    const device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
-    const server = await device.gatt.connect();
-    const service = await server.getPrimaryService('heart_rate');
-    const char = await service.getCharacteristic('heart_rate_measurement');
-    await char.startNotifications();
-    char.addEventListener('characteristicvaluechanged', (e) => {
-      const val = e.target.value;
-      const flags = val.getUint8(0);
-      const hr = (flags & 1) ? val.getUint16(1, true) : val.getUint8(1);
-      currentHR = hr;
-      if (state === 'active') hrSamples.push(hr);
-      document.getElementById('hrVal').textContent = hr;
-      const pct = hr / (220 - settings.age);
-      const hz = pct < 0.6 ? 1 : pct < 0.7 ? 2 : pct < 0.8 ? 3 : pct < 0.9 ? 4 : 5;
-      document.getElementById('hrZoneBadge').textContent = `Z${hz}`;
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [
+        { services: ['heart_rate'] },
+        { services: ['cycling_speed_and_cadence'] }
+      ],
+      optionalServices: ['heart_rate', 'cycling_speed_and_cadence', 'battery_service']
     });
-    statusEl.textContent = `Connected: ${device.name || 'HR Sensor'} ✓`;
+    const server = await device.gatt.connect();
+    try {
+      const service = await server.getPrimaryService('heart_rate');
+      const char = await service.getCharacteristic('heart_rate_measurement');
+      await char.startNotifications();
+      char.addEventListener('characteristicvaluechanged', (e) => {
+        const val = e.target.value;
+        const flags = val.getUint8(0);
+        const hr = (flags & 1) ? val.getUint16(1, true) : val.getUint8(1);
+        currentHR = hr;
+        if (state === 'active') hrSamples.push(hr);
+        document.getElementById('hrVal').textContent = hr;
+        const pct = hr / (220 - settings.age);
+        const hz = pct < 0.6 ? 1 : pct < 0.7 ? 2 : pct < 0.8 ? 3 : pct < 0.9 ? 4 : 5;
+        document.getElementById('hrZoneBadge').textContent = `Z${hz}`;
+      });
+    } catch {}
+    statusEl.textContent = `Connected: ${device.name || 'Bluetooth Sensor'} ✓`;
   } catch (err) {
     statusEl.textContent = `Bluetooth: ${err.message}`;
   }
